@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ganadero Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg:#f4f6f9;
+      --card:#ffffff;
+      --text:#2c3e50;
+      --green:#27ae60;
+      --orange:#e67e22;
+      --blue:#2980b9;
+      --red:#c0392b;
+      --gray:#7f8c8d;
+      --light-gray:#ecf0f1;
+      --success:#16a34a;
+      --warning:#ea580c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: all 0.3s ease;
+    }
+
+    header {
+      background: var(--text);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 15px;
+    }
+
+    /* Navegación por pestañas */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--light-gray);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--gray);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+    }
+
+    .tab-btn.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Estadísticas */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .money {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--gray);
+      font-weight: 500;
+    }
+
+    .green { color: var(--green); }
+    .orange { color: var(--orange); }
+    .blue { color: var(--blue); }
+    .red { color: var(--red); }
+
+    /* Formulario */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1.5px solid #ddd;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.3s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-main {
+      width: 100%;
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn-main:hover {
+      background: #216fa3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(41, 128, 185, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--light-gray);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #ddd;
+    }
+
+    /* Tarjetas de trabajo */
+    .job {
+      border-left: 5px solid var(--blue);
+      margin-bottom: 15px;
+      position: relative;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .job.paid {
+      border-left-color: var(--green);
+    }
+
+    .job.pending {
+      border-left-color: var(--orange);
+    }
+
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .job-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .animal {
+      font-size: 2rem;
+    }
+
+    .job-info {
+      flex: 1;
+    }
+
+    .farm-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .job-date {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .pending {
+      background: var(--warning);
+    }
+
+    .paid {
+      background: var(--success);
+    }
+
+    .job-details {
+      background: var(--light-gray);
+      padding: 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 0.95rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .detail-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      color: var(--gray);
+      font-weight: 500;
+    }
+
+    .detail-value {
+      font-weight: 600;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .actions button {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: white;
+      width: 100%;
+    }
+
+    .edit { background: #f39c12; }
+    .edit:hover { background: #d68910; }
+
+    .delete { background: var(--red); }
+    .delete:hover { background: #a02a23; }
+
+    .share { background: var(--blue); }
+    .share:hover { background: #216fa3; }
+
+    .pay { background: var(--green); }
+    .pay:hover { background: #1f8a4d; }
+
+    /* Búsqueda y filtros */
+    .search-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .search-filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .search-filters input,
+    .search-filters select {
+      margin: 0;
+    }
+
+    /* Top actions */
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .top-actions button {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    /* Reportes */
+    .report-section {
+      margin-bottom: 25px;
+    }
+
+    .report-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: var(--text);
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+
+    .report-card {
+      background: var(--light-gray);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .report-label {
+      font-size: 0.85rem;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+
+    .report-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    /* Modo oscuro */
+    .dark {
+      --bg: #111827;
+      --card: #1f2937;
+      --text: #f3f4f6;
+      --light-gray: #374151;
+    }
+
+    .dark input,
+    .dark textarea,
+    .dark select {
+      background: #1f2937;
+      color: #f3f4f6;
+      border-color: #4b5563;
+    }
+
+    .dark .card {
+      background: var(--card);
+    }
+
+    /* Mensajes */
+    .message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    /* Vacío */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray);
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        font-size: 1.1rem;
+        padding: 12px;
+      }
+
+      .container {
+        padding: 12px;
+      }
+
+      .tabs {
+        gap: 4px;
+      }
+
+      .tab-btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .top-actions {
+        gap: 8px;
+      }
+
+      .top-actions button {
+        min-width: 100px;
+        padding: 10px 8px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+<header>🐄 Ganadero Pro v2.0</header>
+
+<div class="container">
+
+  <!-- Mensajes -->
+  <div id="mensaje" class="message"></div>
+
+  <!-- Top Actions -->
+  <div class="top-actions">
+    <button onclick="toggleDarkMode()">🌙 Modo Oscuro</button>
+    <button onclick="exportData()">📦 Respaldo</button>
+    <button onclick="importData()">📥 Restaurar</button>
+    <input type="file" id="importFile" style="display:none" accept=".json" onchange="handleImport(event)">
+  </div>
+
+  <!-- Pestañas -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('registro')">📝 Registro</button>
+    <button class="tab-btn" onclick="switchTab('historial')">📋 Historial</button>
+    <button class="tab-btn" onclick="switchTab('reportes')">📊 Reportes</button>
+    <button class="tab-btn" onclick="switchTab('analisis')">📈 Análisis</button>
+  </div>
+
+  <!-- TAB 1: REGISTRO -->
+  <div id="registro" class="tab-content active">
+    <div class="card">
+      <h2>Registrar Nueva Jornada</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>📅 Fecha *</label>
+          <input type="date" id="fecha">
+        </div>
+        <div class="form-group">
+          <label>🕐 Hora de inicio *</label>
+          <input type="time" id="horaInicio">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>🕕 Hora de fin</label>
+          <input type="time" id="horaFin">
+        </div>
+        <div class="form-group">
+          <label>👤 Trabajador *</label>
+          <input type="text" id="trabajador" placeholder="Nombre completo">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>🏘️ Finca *</label>
+          <input type="text" id="finca" placeholder="Nombre de la finca">
+        </div>
+        <div class="form-group">
+          <label>🛠️ Tipo de trabajo *</label>
+          <select id="tipoTrabajo">
+            <option value="">-- Selecciona --</option>
+            <option value="🐄 Vacunación">🐄 Vacunación</option>
+            <option value="💉 Desparasitación">💉 Desparasitación</option>
+            <option value="🐂 Marcaje">🐂 Marcaje</option>
+            <option value="🚜 Limpieza">🚜 Limpieza</option>
+            <option value="🌾 Pastoreo">🌾 Pastoreo</option>
+            <option value="🩺 Veterinaria">🩺 Veterinaria</option>
+            <option value="🔧 Mantenimiento">🔧 Mantenimiento</option>
+            <option value="📦 Carga/Descarga">📦 Carga/Descarga</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>🐄 Cantidad de animales</label>
+          <input type="number" id="cantidadAnimales" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>💰 Pago total *</label>
+          <input type="number" id="total" placeholder="0" min="0" step="0.01">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>✅ Abono recibido</label>
+          <input type="number" id="abono" placeholder="0" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>💳 Método de pago</label>
+          <select id="metodoPago">
+            <option value="💵 Efectivo">💵 Efectivo</option>
+            <option value="🏦 Transferencia">🏦 Transferencia</option>
+            <option value="💳 Tarjeta">💳 Tarjeta</option>
+            <option value="⏳ Pendiente">⏳ Pendiente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>📝 Descripción del trabajo</label>
+        <textarea id="descripcion" placeholder="Detalla el trabajo realizado..." rows="4"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>📌 Notas adicionales</label>
+        <textarea id="notas" placeholder="Observaciones importantes..." rows="2"></textarea>
+      </div>
+
+      <button class="btn-main" onclick="guardarTrabajo()">💾 Guardar Jornada</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: HISTORIAL -->
+  <div id="historial" class="tab-content">
+    <div class="stats">
+      <div class="card">
+        <div class="stat-label">Total Contratado</div>
+        <div id="totalContratado" class="money blue">$0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Recibido</div>
+        <div id="totalRecibido" class="money green">$0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Pendiente</div>
+        <div id="totalPendiente" class="money orange">$0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Jornadas</div>
+        <div id="totalJornadas" class="money blue">0</div>
+      </div>
+    </div>
+
+    <div class="search-filters">
+      <input type="text" id="searchFinca" placeholder="🔍 Buscar por finca...">
+      <select id="filterEstado">
+        <option value="">Todos los estados</option>
+        <option value="Pagado">✅ Pagado</option>
+        <option value="Pendiente">⏳ Pendiente</option>
+      </select>
+    </div>
+
+    <div id="listaTrabajos"></div>
+  </div>
+
+  <!-- TAB 3: REPORTES -->
+  <div id="reportes" class="tab-content">
+    <div class="report-section">
+      <div class="report-title">💼 Resumen General</div>
+      <div class="report-grid">
+        <div class="report-card">
+          <div class="report-label">Jornadas Totales</div>
+          <div id="reportJornadas" class="report-value">0</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">Ingreso Promedio</div>
+          <div id="reportPromedio" class="report-value">$0</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">Jornada Mayor</div>
+          <div id="reportMayor" class="report-value">$0</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">Jornada Menor</div>
+          <div id="reportMenor" class="report-value">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-title">🏘️ Fincas más frecuentes</div>
+      <div id="reportFincas"></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-title">🛠️ Trabajos realizados</div>
+      <div id="reportTrabajos"></div>
+    </div>
+
+    <button class="btn-main" onclick="generarPDF()">📄 Generar PDF</button>
+  </div>
+
+  <!-- TAB 4: ANÁLISIS -->
+  <div id="analisis" class="tab-content">
+    <div class="report-section">
+      <div class="report-title">📈 Análisis de Ingresos</div>
+      <div class="report-grid">
+        <div class="report-card">
+          <div class="report-label">% Pagado</div>
+          <div id="analisisPagado" class="report-value">0%</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">% Pendiente</div>
+          <div id="analisisPendiente" class="report-value">0%</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">Promedio Mensual</div>
+          <div id="analisisPromMes" class="report-value">$0</div>
+        </div>
+        <div class="report-card">
+          <div class="report-label">Deuda Total</div>
+          <div id="deudaTotal" class="report-value">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-title">👥 Trabajadores más activos</div>
+      <div id="trabajadoresActivos"></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-title">📅 Últimas 5 jornadas</div>
+      <div id="ultimasJornadas"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ========================
+  // GESTIÓN DE DATOS
+  // ========================
+  
+  let trabajos = JSON.parse(localStorage.getItem('trabajosGanaderos')) || [];
+  let editando = null;
+
+  // Mostrar mensaje
+  function mostrarMensaje(texto, tipo = 'success') {
+    const msg = document.getElementById('mensaje');
+    msg.textContent = texto;
+    msg.className = `message show ${tipo}`;
+    setTimeout(() => msg.classList.remove('show'), 3000);
+  }
+
+  // Cambiar pestaña
+  function switchTab(tab) {
+    // Ocultar todos los tabs
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+    // Mostrar tab seleccionado
+    document.getElementById(tab).classList.add('active');
+    event.target.classList.add('active');
+
+    // Renderizar contenido
+    if (tab === 'historial') render();
+    if (tab === 'reportes') renderReportes();
+    if (tab === 'analisis') renderAnalisis();
+  }
+
+  // Guardar trabajo
+  function guardarTrabajo() {
+    const fecha = document.getElementById('fecha').value;
+    const horaInicio = document.getElementById('horaInicio').value;
+    const horaFin = document.getElementById('horaFin').value;
+    const trabajador = document.getElementById('trabajador').value;
+    const finca = document.getElementById('finca').value;
+    const tipo = document.getElementById('tipoTrabajo').value;
+    const cantidadAnimales = Number(document.getElementById('cantidadAnimales').value) || 0;
+    const total = Number(document.getElementById('total').value);
+    const abono = Number(document.getElementById('abono').value);
+    const metodoPago = document.getElementById('metodoPago').value;
+    const descripcion = document.getElementById('descripcion').value;
+    const notas = document.getElementById('notas').value;
+
+    if (!fecha || !horaInicio || !trabajador || !finca || !tipo || !total || !descripcion) {
+      mostrarMensaje('⚠️ Completa todos los campos obligatorios (*)', 'error');
+      return;
+    }
+
+    const trabajo = {
+      id: editando || Date.now(),
+      fecha,
+      horaInicio,
+      horaFin,
+      trabajador,
+      finca,
+      tipo,
+      cantidadAnimales,
+      total,
+      abono,
+      metodoPago,
+      descripcion,
+      notas,
+      estado: abono >= total ? 'Pagado' : 'Pendiente',
+      fechaCreacion: editando ? (trabajos.find(t => t.id === editando)?.fechaCreacion || new Date().toISOString()) : new Date().toISOString()
+    };
+
+    if (editando) {
+      trabajos = trabajos.map(t => t.id === editando ? trabajo : t);
+      editando = null;
+      mostrarMensaje('✅ Jornada actualizada correctamente');
+    } else {
+      trabajos.unshift(trabajo);
+      mostrarMensaje('✅ Jornada guardada correctamente');
+    }
+
+    localStorage.setItem('trabajosGanaderos', JSON.stringify(trabajos));
+    limpiarFormulario();
+    switchTab('historial');
+  }
+
+  // Limpiar formulario
+  function limpiarFormulario() {
+    document.getElementById('fecha').value = '';
+    document.getElementById('horaInicio').value = '';
+    document.getElementById('horaFin').value = '';
+    document.getElementById('trabajador').value = '';
+    document.getElementById('finca').value = '';
+    document.getElementById('tipoTrabajo').value = '';
+    document.getElementById('cantidadAnimales').value = '';
+    document.getElementById('total').value = '';
+    document.getElementById('abono').value = '';
+    document.getElementById('descripcion').value = '';
+    document.getElementById('notas').value = '';
+    editando = null;
+  }
+
+  // Renderizar historial
+  function render() {
+    const lista = document.getElementById('listaTrabajos');
+    const searchFinca = document.getElementById('searchFinca').value.toLowerCase();
+    const filterEstado = document.getElementById('filterEstado').value;
+
+    lista.innerHTML = '';
+
+    let contratado = 0;
+    let recibido = 0;
+    let pendiente = 0;
+    let totalJornadas = 0;
+
+    let trabajosFiltrados = trabajos.filter(t => {
+      const matchFinca = t.finca.toLowerCase().includes(searchFinca);
+      const matchEstado = !filterEstado || t.estado === filterEstado;
+      return matchFinca && matchEstado;
+    });
+
+    if (trabajosFiltrados.length === 0) {
+      lista.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><p>No hay jornadas registradas</p></div>';
+      actualizarEstadisticas(0, 0, 0, 0);
+      return;
+    }
+
+    trabajosFiltrados.forEach(t => {
+      contratado += t.total;
+      recibido += t.abono;
+      pendiente += (t.total - t.abono);
+      totalJornadas++;
+
+      const pendienteMoneda = (t.total - t.abono).toLocaleString();
+      const div = document.createElement('div');
+      div.className = `card job ${t.estado.toLowerCase()}`;
+
+      const duracion = t.horaFin ? ` (${t.horaInicio} - ${t.horaFin})` : '';
+
+      div.innerHTML = `
+        <div class="job-top">
+          <div class="job-header">
+            <div class="animal">${t.tipo.split(' ')[0]}</div>
+            <div class="job-info">
+              <div class="farm-name">${t.finca}</div>
+              <div class="job-date">👤 ${t.trabajador} • 📅 ${t.fecha}${duracion}</div>
+            </div>
+          </div>
+          <span class="badge ${t.estado.toLowerCase()}">${t.estado}</span>
+        </div>
+
+        <div class="job-details">
+          <div class="detail-row">
+            <span class="detail-label">Trabajo:</span>
+            <span class="detail-value">${t.tipo}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Descripción:</span>
+            <span class="detail-value">${t.descripcion}</span>
+          </div>
+          ${t.cantidadAnimales ? `
+          <div class="detail-row">
+            <span class="detail-label">Animales:</span>
+            <span class="detail-value">${t.cantidadAnimales}</span>
+          </div>
+          ` : ''}
+          <div class="detail-row">
+            <span class="detail-label">Total:</span>
+            <span class="detail-value blue">$${t.total.toLocaleString()}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Recibido:</span>
+            <span class="detail-value green">$${t.abono.toLocaleString()}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Pendiente:</span>
+            <span class="detail-value orange">$${pendienteMoneda}</span>
+          </div>
+          ${t.metodoPago ? `
+          <div class="detail-row">
+            <span class="detail-label">Pago:</span>
+            <span class="detail-value">${t.metodoPago}</span>
+          </div>
+          ` : ''}
+          ${t.notas ? `
+          <div class="detail-row">
+            <span class="detail-label">Notas:</span>
+            <span class="detail-value">${t.notas}</span>
+          </div>
+          ` : ''}
+        </div>
+
+        <div class="actions">
+          <button class="share" onclick="compartir(${t.id})">📤 Compartir</button>
+          <button class="edit" onclick="editar(${t.id})">✏️ Editar</button>
+          <button class="pay" onclick="marcarPagado(${t.id})">✅ Pagado</button>
+          <button class="delete" onclick="eliminar(${t.id})">🗑️ Eliminar</button>
+        </div>
+      `;
+
+      lista.appendChild(div);
+    });
+
+    actualizarEstadisticas(contratado, recibido, pendiente, totalJornadas);
+  }
+
+  // Actualizar estadísticas
+  function actualizarEstadisticas(contratado, recibido, pendiente, jornadas) {
+    document.getElementById('totalContratado').textContent = '$' + contratado.toLocaleString();
+    document.getElementById('totalRecibido').textContent = '$' + recibido.toLocaleString();
+    document.getElementById('totalPendiente').textContent = '$' + pendiente.toLocaleString();
+    document.getElementById('totalJornadas').textContent = jornadas;
+  }
+
+  // Eliminar
+  function eliminar(id) {
+    if (confirm('¿Eliminar esta jornada?')) {
+      trabajos = trabajos.filter(t => t.id !== id);
+      localStorage.setItem('trabajosGanaderos', JSON.stringify(trabajos));
+      render();
+      mostrarMensaje('✅ Jornada eliminada');
+    }
+  }
+
+  // Editar
+  function editar(id) {
+    const t = trabajos.find(x => x.id === id);
+    document.getElementById('fecha').value = t.fecha;
+    document.getElementById('horaInicio').value = t.horaInicio;
+    document.getElementById('horaFin').value = t.horaFin || '';
+    document.getElementById('trabajador').value = t.trabajador;
+    document.getElementById('finca').value = t.finca;
+    document.getElementById('tipoTrabajo').value = t.tipo;
+    document.getElementById('cantidadAnimales').value = t.cantidadAnimales || '';
+    document.getElementById('total').value = t.total;
+    document.getElementById('abono').value = t.abono;
+    document.getElementById('metodoPago').value = t.metodoPago;
+    document.getElementById('descripcion').value = t.descripcion;
+    document.getElementById('notas').value = t.notas || '';
+    editando = id;
+    switchTab('registro');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Marcar como pagado
+  function marcarPagado(id) {
+    trabajos = trabajos.map(t => {
+      if (t.id === id) {
+        t.abono = t.total;
+        t.estado = 'Pagado';
+      }
+      return t;
+    });
+    localStorage.setItem('trabajosGanaderos', JSON.stringify(trabajos));
+    render();
+    mostrarMensaje('✅ Jornada marcada como pagada');
+  }
+
+  // Compartir
+  function compartir(id) {
+    const t = trabajos.find(x => x.id === id);
+    const texto = `🐄 GANADERO PRO\n\n👤 Trabajador: ${t.trabajador}\n📍 Finca: ${t.finca}\n📅 Fecha: ${t.fecha}\n🛠️ Trabajo: ${t.tipo}\n💰 Total: $${t.total}\n✅ Recibido: $${t.abono}\n📌 Pendiente: $${t.total - t.abono}\n📝 ${t.descripcion}`;
+
+    if (navigator.share) {
+      navigator.share({
+        title: 'Ganadero Pro',
+        text: texto
+      });
+    } else {
+      navigator.clipboard.writeText(texto);
+      mostrarMensaje('📋 Información copiada al portapapeles');
+    }
+  }
+
+  // Renderizar reportes
+  function renderReportes() {
+    if (trabajos.length === 0) {
+      document.getElementById('reportFincas').innerHTML = '<div class="empty"><p>Sin datos</p></div>';
+      document.getElementById('reportTrabajos').innerHTML = '<div class="empty"><p>Sin datos</p></div>';
+      return;
+    }
+
+    // Estadísticas generales
+    const jornadas = trabajos.length;
+    const promedio = trabajos.reduce((a, b) => a + b.total, 0) / jornadas;
+    const mayor = Math.max(...trabajos.map(t => t.total));
+    const menor = Math.min(...trabajos.map(t => t.total));
+
+    document.getElementById('reportJornadas').textContent = jornadas;
+    document.getElementById('reportPromedio').textContent = '$' + Math.round(promedio).toLocaleString();
+    document.getElementById('reportMayor').textContent = '$' + mayor.toLocaleString();
+    document.getElementById('reportMenor').textContent = '$' + menor.toLocaleString();
+
+    // Fincas más frecuentes
+    const fincasCount = {};
+    trabajos.forEach(t => {
+      fincasCount[t.finca] = (fincasCount[t.finca] || 0) + 1;
+    });
+
+    const fincasOrdenadas = Object.entries(fincasCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const fincasHTML = fincasOrdenadas.map(([finca, count]) => 
+      `<div class="report-card"><div class="report-label">${finca}</div><div class="report-value">${count} jornadas</div></div>`
+    ).join('');
+    document.getElementById('reportFincas').innerHTML = `<div class="report-grid">${fincasHTML}</div>`;
+
+    // Trabajos realizados
+    const trabajosCount = {};
+    trabajos.forEach(t => {
+      trabajosCount[t.tipo] = (trabajosCount[t.tipo] || 0) + 1;
+    });
+
+    const trabajosOrdenados = Object.entries(trabajosCount).sort((a, b) => b[1] - a[1]);
+    const trabajosHTML = trabajosOrdenados.map(([tipo, count]) => 
+      `<div class="report-card"><div class="report-label">${tipo}</div><div class="report-value">${count}</div></div>`
+    ).join('');
+    document.getElementById('reportTrabajos').innerHTML = `<div class="report-grid">${trabajosHTML}</div>`;
+  }
+
+  // Renderizar análisis
+  function renderAnalisis() {
+    if (trabajos.length === 0) {
+      document.getElementById('trabajadoresActivos').innerHTML = '<div class="empty"><p>Sin datos</p></div>';
+      document.getElementById('ultimasJornadas').innerHTML = '<div class="empty"><p>Sin datos</p></div>';
+      return;
+    }
+
+    const totalContratado = trabajos.reduce((a, b) => a + b.total, 0);
+    const totalRecibido = trabajos.reduce((a, b) => a + b.abono, 0);
+    const totalPendiente = totalContratado - totalRecibido;
+
+    const porcentajePagado = totalContratado ? Math.round((totalRecibido / totalContratado) * 100) : 0;
+    const porcentajePendiente = 100 - porcentajePagado;
+
+    const promedioMensual = Math.round(totalContratado / 12);
+
+    document.getElementById('analisisPagado').textContent = porcentajePagado + '%';
+    document.getElementById('analisisPendiente').textContent = porcentajePendiente + '%';
+    document.getElementById('analisisPromMes').textContent = '$' + promedioMensual.toLocaleString();
+    document.getElementById('deudaTotal').textContent = '$' + totalPendiente.toLocaleString();
+
+    // Trabajadores más activos
+    const trabajadoresCount = {};
+    trabajos.forEach(t => {
+      trabajadoresCount[t.trabajador] = (trabajadoresCount[t.trabajador] || 0) + 1;
+    });
+
+    const trabajadoresOrdenados = Object.entries(trabajadoresCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const trabajadoresHTML = trabajadoresOrdenados.map(([trabajador, count]) => 
+      `<div class="report-card"><div class="report-label">${trabajador}</div><div class="report-value">${count} jornadas</div></div>`
+    ).join('');
+    document.getElementById('trabajadoresActivos').innerHTML = `<div class="report-grid">${trabajadoresHTML}</div>`;
+
+    // Últimas 5 jornadas
+    const ultimasHTML = trabajos.slice(0, 5).map(t => 
+      `<div class="report-card">
+        <div class="report-label">${t.fecha} - ${t.trabajador}</div>
+        <div class="report-value">${t.tipo}</div>
+        <div class="report-label">$${t.total.toLocaleString()}</div>
+      </div>`
+    ).join('');
+    document.getElementById('ultimasJornadas').innerHTML = `<div class="report-grid">${ultimasHTML}</div>`;
+  }
+
+  // Modo oscuro
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+  }
+
+  // Cargar modo oscuro guardado
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark');
+  }
+
+  // Exportar datos
+  function exportData() {
+    const data = JSON.stringify(trabajos, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `respaldo-ganadero-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    mostrarMensaje('📦 Respaldo descargado');
+  }
+
+  // Importar datos
+  function importData() {
+    document.getElementById('importFile').click();
+  }
+
+  function handleImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data)) {
+          trabajos = data;
+          localStorage.setItem('trabajosGanaderos', JSON.stringify(trabajos));
+          mostrarMensaje('✅ Datos restaurados correctamente');
+          render();
+        } else {
+          mostrarMensaje('❌ Formato de archivo inválido', 'error');
+        }
+      } catch (err) {
+        mostrarMensaje('❌ Error al importar archivo', 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Generar PDF (función básica)
+  function generarPDF() {
+    mostrarMensaje('📄 Función PDF disponible en versión premium', 'error');
+  }
+
+  // Buscar y filtrar
+  document.getElementById('searchFinca')?.addEventListener('input', render);
+  document.getElementById('filterEstado')?.addEventListener('change', render);
+
+  // Inicializar
+  render();
+
+</script>
+
+</body>
+</html>
